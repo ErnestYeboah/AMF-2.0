@@ -20,6 +20,7 @@ const FavoriteHome = () => {
       ) : (
         <div className="favorite_card_wrapper">
           {favorites &&
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             favorites.map((item, _) => (
               <FavoriteItemCard data={item} key={nanoid()} />
             ))}

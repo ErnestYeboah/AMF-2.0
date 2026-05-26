@@ -19,7 +19,7 @@ const CategoryProductPage = () => {
     if (category) {
       dispatch(searchByCategory(category));
     }
-  }, [category]);
+  }, [category, dispatch]);
 
   return (
     <>

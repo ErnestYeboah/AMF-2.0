@@ -31,6 +31,7 @@ const VerifyOtpRequest = () => {
   // for url generated token
   const setPasswordTokenRef = useRef(nanoid());
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let timer: any;
 
   // VERIFY IF URL TOKEN MATCHES THE COOKIE TOKEN
@@ -52,6 +53,7 @@ const VerifyOtpRequest = () => {
 
   useEffect(() => {
     if (countdown > 0) {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       timer = setInterval(() => {
         setCountdown((c) => c - 1);
       }, 1000);

@@ -11,6 +11,7 @@ const YouMayAlsoLikeDiv = () => {
   }
   useEffect(() => {
     callRandom();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const firstFiveProducts = products.slice(0, 6);

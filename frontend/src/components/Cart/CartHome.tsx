@@ -26,6 +26,7 @@ const CartHome = () => {
         <div className="cart_home">
           <div>
             {cart &&
+              // eslint-disable-next-line @typescript-eslint/no-unused-vars
               cart.map((item, _) => (
                 <CartItemCard key={nanoid()} data={item} />
               ))}
@@ -38,6 +39,7 @@ const CartHome = () => {
           <div className="cart_home">
             <div>
               {localCart &&
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 localCart.map((item, _) => (
                   <LocalCartItemCard key={nanoid()} data={item} />
                 ))}

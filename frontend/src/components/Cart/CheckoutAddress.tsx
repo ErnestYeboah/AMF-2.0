@@ -56,7 +56,7 @@ const CheckoutAddress = () => {
   } = addresForm;
 
   const getAddressInput = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
     setAddressForm({
@@ -69,14 +69,14 @@ const CheckoutAddress = () => {
     if (region) {
       dispatch(fetchCities(region));
     }
-  }, [region]);
+  }, [dispatch, region]);
 
   const saveUserAddressForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!region && !city) {
       setCityRegionError(
-        "The region and city displayed is not selected , please select a region and city to continue "
+        "The region and city displayed is not selected , please select a region and city to continue ",
       );
     } else {
       if (
@@ -88,7 +88,7 @@ const CheckoutAddress = () => {
         address
       ) {
         dispatch(
-          saveAddressForm({ token: cookie["token"], addressData: addresForm })
+          saveAddressForm({ token: cookie["token"], addressData: addresForm }),
         );
         navigate("/confirm_order");
       } else {

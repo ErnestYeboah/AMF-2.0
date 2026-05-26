@@ -5,7 +5,7 @@ import {
 } from "@ant-design/icons";
 import "./navbar.css";
 import { Avatar, Input } from "antd";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SearchCategory from "./SearchCategory";
 import { useCookies } from "react-cookie";
@@ -37,7 +37,7 @@ const Navbar = () => {
     if (cookie["token"]) {
       dispatch(getUserProfile(cookie["token"]));
     }
-  }, [cookie["token"]]);
+  }, [cookie, dispatch]);
 
   function toggle() {
     return profileModalState === "hidden"
@@ -56,11 +56,14 @@ const Navbar = () => {
     navigate(`/products/search/${searchValue}`);
   }
 
-  const getSuggestions = products.filter(
-    (item) =>
-      item.name.toLocaleLowerCase().indexOf(searchValue.toLocaleLowerCase()) !==
-      -1
-  );
+  const getSuggestions = useMemo(() => {
+    return products.filter(
+      (item) =>
+        item.name
+          .toLocaleLowerCase()
+          .indexOf(searchValue.toLocaleLowerCase()) !== -1,
+    );
+  }, [products, searchValue]);
 
   // clear the search value to display the selected item from the suggestions list in the placeholder
   useEffect(() => {

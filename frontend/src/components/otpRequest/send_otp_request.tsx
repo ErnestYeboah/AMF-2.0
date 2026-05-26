@@ -43,7 +43,7 @@ const SendOtpRequest = () => {
         navigate(`/${verifyOtpRef.current}/verify_otp`);
       }
     }
-  }, [send_otp_request_status, navigate]);
+  }, [send_otp_request_status, navigate, message, setCookie, email]);
   return (
     <>
       {send_otp_request_status === "pending" && (

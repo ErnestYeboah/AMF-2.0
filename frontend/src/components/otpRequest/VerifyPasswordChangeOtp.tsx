@@ -30,6 +30,7 @@ const VerifyPasswordChangeOtp = () => {
   const [allowToResend, setAllowToResend] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let timer: any;
 
   const passwordResetUrlRef = useRef(nanoid());
@@ -38,7 +39,7 @@ const VerifyPasswordChangeOtp = () => {
     if (send_reset_password_otp_status === "success") {
       dispatch(changeProgressState());
     }
-  }, [send_reset_password_otp_status]);
+  }, [dispatch, send_reset_password_otp_status]);
 
   const onChange: OTPProps["onChange"] = (text) => {
     dispatch(
@@ -46,7 +47,7 @@ const VerifyPasswordChangeOtp = () => {
         token: cookie["token"],
         email: userProfile[0]?.email,
         otp: text,
-      })
+      }),
     );
   };
 
@@ -54,7 +55,7 @@ const VerifyPasswordChangeOtp = () => {
     if (verify_reset_otp_request_status === "success") {
       navigate(`/reset_password/${passwordResetUrlRef.current}`);
     }
-  }, [verify_reset_otp_request_status]);
+  }, [navigate, verify_reset_otp_request_status]);
 
   const sharedProps: OTPProps = {
     onChange,
@@ -62,6 +63,7 @@ const VerifyPasswordChangeOtp = () => {
 
   useEffect(() => {
     if (countdown > 0) {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       timer = setInterval(() => {
         setCountdown((c) => c - 1);
       }, 1000);
@@ -113,7 +115,7 @@ const VerifyPasswordChangeOtp = () => {
                   sendResetPasswordOtp({
                     token: cookie["token"],
                     email: userProfile[0]?.email,
-                  })
+                  }),
                 )
               }
             >

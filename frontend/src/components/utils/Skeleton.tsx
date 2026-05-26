@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 const Skeleton = () => {
   return (
     <div className="skeleton_wrapper">

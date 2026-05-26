@@ -30,14 +30,14 @@ const AccountSettings = () => {
     if (urlToken !== cookie["token"]?.slice(0, 6)) {
       navigate("/signin");
     }
-  }, [cookie, urlToken]);
+  }, [cookie, navigate, urlToken]);
 
   const requestResetPasswordOtp = () => {
     dispatch(
       sendResetPasswordOtp({
         token: cookie["token"],
         email: userProfile[0]?.email,
-      })
+      }),
     );
   };
 
@@ -45,7 +45,7 @@ const AccountSettings = () => {
     if (send_reset_password_otp_status === "success") {
       navigate(`/reset_password_verification/${urlTokenRef.current}`);
     }
-  }, [send_reset_password_otp_status]);
+  }, [navigate, send_reset_password_otp_status]);
 
   return (
     <>

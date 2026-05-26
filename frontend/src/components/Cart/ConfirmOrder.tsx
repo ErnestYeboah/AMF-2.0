@@ -16,7 +16,7 @@ const ConfirmOrder = () => {
     if (!cookie["token"]) {
       navigate("/cart");
     }
-  }, [cookie]);
+  }, [cookie, navigate]);
 
   return (
     <>

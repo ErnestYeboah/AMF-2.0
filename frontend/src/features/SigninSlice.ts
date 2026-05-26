@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { BASE_URL } from "./OtpRequestSlice";
@@ -30,7 +31,7 @@ export const handleGoogleSignIn: any = createAsyncThunk(
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
       return response.data;
     } catch (e: string | any) {
@@ -40,7 +41,7 @@ export const handleGoogleSignIn: any = createAsyncThunk(
         return rejectWithValue(e.message);
       }
     }
-  }
+  },
 );
 
 export const signinWithCredentials: any = createAsyncThunk(
@@ -54,7 +55,7 @@ export const signinWithCredentials: any = createAsyncThunk(
 
     console.log(response.data);
     return response.data;
-  }
+  },
 );
 
 export const SignInSlice = createSlice({

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { BASE_URL } from "./OtpRequestSlice";
@@ -38,6 +39,8 @@ interface State {
   products: Product[];
   userProfile: User[];
   categoryProducts: Product[];
+  categoryProductsCache: Record<string, Product[]>;
+  pendingCategory: string;
   searchedProducts: Product[];
   profileModalState: "hidden" | "visible";
   clothing_size: string;
@@ -60,6 +63,8 @@ const initialState: State = {
   searchedProducts: [],
   userProfile: [],
   categoryProducts: [],
+  categoryProductsCache: {},
+  pendingCategory: "",
   profileModalState: "hidden",
   clothing_size: "",
   shoe_size: "",
@@ -68,6 +73,8 @@ const initialState: State = {
   deleteAccountModalView: false,
   currentView: 0,
 };
+
+const normalizeCategory = (category: string) => category.trim().toLowerCase();
 
 export const getUserProfile: any = createAsyncThunk(
   "user_profile",
@@ -82,7 +89,7 @@ export const getUserProfile: any = createAsyncThunk(
 
       return response.data;
     }
-  }
+  },
 );
 export const updateProfileImage: any = createAsyncThunk(
   "update_user_profile",
@@ -97,11 +104,11 @@ export const updateProfileImage: any = createAsyncThunk(
             Authorization: `Token ${token}`,
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
       return response.data;
     }
-  }
+  },
 );
 
 export const deleteUserAccount: any = createAsyncThunk(
@@ -117,7 +124,7 @@ export const deleteUserAccount: any = createAsyncThunk(
 
       return response.data;
     }
-  }
+  },
 );
 
 export const fetchProducts: any = createAsyncThunk(
@@ -126,19 +133,48 @@ export const fetchProducts: any = createAsyncThunk(
     const response = await axios.get(`${BASE_URL}/products/`);
 
     return response.data;
-  }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { product_api } = getState() as { product_api: State };
+
+      return (
+        product_api.fetch_product_status !== "pending" &&
+        product_api.products.length === 0
+      );
+    },
+  },
 );
 
 export const searchByCategory: any = createAsyncThunk(
   "search_category",
   async (params: string) => {
     if (params) {
+      const category = normalizeCategory(params);
       const response = await axios.get(
-        `${BASE_URL}/products?category=${params}`
+        `${BASE_URL}/products?category=${encodeURIComponent(category)}`,
       );
-      return response.data;
+      return { category, products: response.data };
     }
-  }
+  },
+  {
+    condition: (params, { getState }) => {
+      if (!params) {
+        return false;
+      }
+
+      const { product_api } = getState() as { product_api: State };
+      const category = normalizeCategory(params);
+
+      return (
+        !(
+          product_api.search_by_category_status === "pending" &&
+          product_api.pendingCategory === category
+        ) && !product_api.categoryProductsCache[category]
+      );
+    },
+    dispatchConditionRejection: true,
+  },
 );
 
 export const searchByName: any = createAsyncThunk(
@@ -151,12 +187,12 @@ export const searchByName: any = createAsyncThunk(
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
 
       return response.data;
     }
-  }
+  },
 );
 
 export const getHistoryList: any = createAsyncThunk(
@@ -171,7 +207,7 @@ export const getHistoryList: any = createAsyncThunk(
 
       return response.data;
     }
-  }
+  },
 );
 
 type HistoryPayload = {
@@ -191,7 +227,7 @@ export const updateHistoryList: any = createAsyncThunk(
       });
       return response.data;
     }
-  }
+  },
 );
 
 export const ProductApiSlice = createSlice({
@@ -273,23 +309,42 @@ export const ProductApiSlice = createSlice({
         state.fetch_product_status = "failed";
         toast.error(
           "unable to fetch products , check your internet connection",
-          { hideProgressBar: true }
+          { hideProgressBar: true },
         );
       })
 
       //   search by category
-      .addCase(searchByCategory.pending, (state) => {
+      .addCase(searchByCategory.pending, (state, action) => {
         state.search_by_category_status = "pending";
+        state.pendingCategory = normalizeCategory(action.meta.arg);
       })
       .addCase(searchByCategory.fulfilled, (state, action) => {
         state.search_by_category_status = "success";
-        state.categoryProducts = action.payload;
+        state.pendingCategory = "";
+        if (action.payload) {
+          state.categoryProducts = action.payload.products;
+          state.categoryProductsCache[action.payload.category] =
+            action.payload.products;
+        }
       })
-      .addCase(searchByCategory.rejected, (state) => {
+      .addCase(searchByCategory.rejected, (state, action) => {
+        if (action.meta.condition) {
+          const category = normalizeCategory(action.meta.arg);
+          const cachedProducts = state.categoryProductsCache[category];
+
+          if (cachedProducts) {
+            state.categoryProducts = cachedProducts;
+            state.search_by_category_status = "success";
+          }
+
+          return;
+        }
+
         state.search_by_category_status = "failed";
+        state.pendingCategory = "";
         toast.error(
           "unable to fetch products , check your internet connection",
-          { hideProgressBar: true }
+          { hideProgressBar: true },
         );
       })
 
