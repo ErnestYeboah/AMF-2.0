@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { categoriesList } from "../Navbar/SearchCategory";
+import { categoriesList } from "../Navbar/categories_data";
 
 const Footer = () => {
   return (

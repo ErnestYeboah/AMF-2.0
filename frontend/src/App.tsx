@@ -8,11 +8,7 @@ import Signin from "./components/auth/Signin";
 import { useCookies } from "react-cookie";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchProducts,
-  getHistoryList,
-  product_data,
-} from "./features/ProductsApiSlice";
+import { getHistoryList, product_data } from "./features/ProductsApiSlice";
 import AllProducts from "./components/ProductPage/AllProducts";
 import Navbar from "./components/Navbar/Navbar";
 import CategoryProductPage from "./components/ProductPage/CategoryProductPage";
@@ -61,27 +57,24 @@ function App() {
   const { add_to_cart_status } = useSelector(cartApiData);
 
   // get all products here to prevent uneccsary rendering
-  useEffect(() => {
-    dispatch(fetchProducts());
-  }, []);
 
   // get all favorite if logged in
   useEffect(() => {
     if (cookie["token"]) {
       dispatch(fetchFavoriteItems(cookie["token"]));
     }
-  }, [cookie]);
+  }, [cookie, dispatch]);
 
   // add to user's cart when logged in
   useEffect(() => {
     if (cookie["token"]) {
       if (localCart.length > 0) {
         localCart.map((item) =>
-          dispatch(saveToCart({ token: cookie["token"], productData: item }))
+          dispatch(saveToCart({ token: cookie["token"], productData: item })),
         );
       }
     }
-  }, [localCart, cookie]);
+  }, [localCart, cookie, dispatch]);
 
   // get cart data if  logged in
   useEffect(() => {
@@ -89,7 +82,7 @@ function App() {
       dispatch(fetchCartData(cookie["token"]));
       dispatch(clearLocalCart());
     }
-  }, [cookie["token"]]);
+  }, [cookie, dispatch]);
 
   // get regions data , cities data and the user's address info if the user already has
   useEffect(() => {
@@ -97,19 +90,19 @@ function App() {
       dispatch(getCurentUserAddress(cookie["token"]));
       dispatch(fetchRegions(cookie["token"]));
     }
-  }, [cookie]);
+  }, [cookie, dispatch]);
 
   useEffect(() => {
     if (cookie["token"]) {
       dispatch(getHistoryList(cookie["token"]));
     }
-  }, [cookie]);
+  }, [cookie, dispatch]);
 
   useEffect(() => {
     if (checkoutConfirmed) {
       dispatch(clearApiCart(cookie["token"]));
     }
-  }, [checkoutConfirmed, cookie]);
+  }, [checkoutConfirmed, cookie, dispatch]);
 
   return (
     <>

@@ -33,7 +33,7 @@ const Signin = () => {
     if (send_otp_request_status === "success") {
       dispatch(changeSendOtpRequestState());
     }
-  }, [send_otp_request_status]);
+  }, [dispatch, send_otp_request_status]);
 
   const signin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,6 +58,7 @@ const Signin = () => {
     } else if (signin_status == "failed") {
       messageApi.destroy();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signin_status, token]);
 
   return (

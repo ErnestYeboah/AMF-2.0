@@ -22,7 +22,7 @@ const FoundSearchedItemPage = () => {
   useEffect(() => {
     dispatch(getSearchValue(searchedName));
     dispatch(searchByName(searchedName));
-  }, [searchedName]);
+  }, [dispatch, searchedName]);
 
   return (
     <>
@@ -32,6 +32,7 @@ const FoundSearchedItemPage = () => {
       ) : (
         <div className="product_card_wrapper searched_products_wrapper">
           {searchedProducts &&
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             searchedProducts.map((item, _) => (
               <ProductCard key={nanoid()} data={item} />
             ))}

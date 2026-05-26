@@ -46,7 +46,7 @@ const PasswordReset = () => {
             email: userProfile[0]?.email,
             password: password,
             confirm_password: confirmPassword,
-          })
+          }),
         );
         return true;
       }
@@ -59,7 +59,7 @@ const PasswordReset = () => {
     if (reset_password_status === "success") {
       navigate("/my_account");
     }
-  }, [reset_password_status]);
+  }, [navigate, reset_password_status]);
 
   const getPassword = (e: React.ChangeEvent<HTMLInputElement>) => {
     const typing_password = e.currentTarget.value;
@@ -70,7 +70,7 @@ const PasswordReset = () => {
       setPasswordLengthStatus("green");
     }
 
-    if (typing_password.match(/[!,@#$%^&*().?/"|}{|\<>}]/g)) {
+    if (typing_password.match(/[!,@#$%^&*().?/"|}{|<>}]/g)) {
       setPasswordMatches("green");
     } else {
       setPasswordMatches("red");

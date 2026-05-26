@@ -22,7 +22,7 @@ const PasswordSet = () => {
     if (!cookie["email"]) {
       navigate("/signin");
     }
-  }, [cookie]);
+  }, [cookie, navigate]);
 
   function errorMessage(message: string) {
     toast.error(message, {
@@ -41,7 +41,7 @@ const PasswordSet = () => {
         return false;
       } else {
         dispatch(
-          setNewPassword({ email: cookie["email"], password: password })
+          setNewPassword({ email: cookie["email"], password: password }),
         );
         removeCookie("email");
         navigate("/signin");
@@ -61,7 +61,7 @@ const PasswordSet = () => {
       setPasswordLengthStatus("green");
     }
 
-    if (typing_password.match(/[!,@#$%^&*().?/"|}{|\<>}]/g)) {
+    if (typing_password.match(/[!,@#$%^&*().?/"|}{|<>}]/g)) {
       setPasswordMatches("green");
     } else {
       setPasswordMatches("red");
