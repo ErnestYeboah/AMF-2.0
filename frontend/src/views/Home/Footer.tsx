@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { categoriesList } from "../Navbar/categories_data";
+import { categoriesList } from "../../components/Navbar/categories_data";
 
 const Footer = () => {
   return (
@@ -22,7 +22,9 @@ const Footer = () => {
         <Link to={"tel: 0591431484"}>0591431484</Link>
       </div>
 
-      <p className="brand_name">&copy;Amaeton Fashion House</p>
+      <p className="brand_name">
+        &copy;Amaeton Fashion House @{new Date().getFullYear()}
+      </p>
     </footer>
   );
 };

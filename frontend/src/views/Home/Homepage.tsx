@@ -1,6 +1,6 @@
-import Featured from "./Featured";
+import Featured from "./featured/Featured";
 import "./home.css";
-import TrendingProducts from "./TrendingProducts";
+import TrendingProducts from "./trending_products/TrendingProducts";
 import VideoBackground from "./VideoBackground";
 
 const Homepage = () => {

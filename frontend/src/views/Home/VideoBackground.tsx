@@ -24,7 +24,8 @@ const VideoBackground = () => {
       <div className="video_text space-y-2">
         <h2>A COLLECTION OF UNIQUE CLOTHES FOR YOU</h2>
         <p>
-          You can have anything you want in life if you dress for it ~Edith Head
+          You can have anything you want in life if you dress for it ~ Edith
+          Head
         </p>
         <button onClick={() => navigate("/products")}>Shop Now</button>
       </div>
