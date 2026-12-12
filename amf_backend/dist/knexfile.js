@@ -1,14 +1,21 @@
 import { env } from "./env.js";
+function developmentConnection() {
+    const { database, dbUser, dbPassword, dbHost, dbPort } = env;
+    if (!database || !dbUser || !dbPassword || !dbHost || !dbPort) {
+        throw new Error("Missing development database configuration");
+    }
+    return {
+        database,
+        user: dbUser,
+        password: dbPassword,
+        host: dbHost,
+        port: Number(dbPort),
+    };
+}
 export const config = {
     development: {
         client: "pg",
-        connection: {
-            database: env.database,
-            user: env.dbUser,
-            password: env.dbPassword,
-            host: env.dbHost,
-            port: Number(env.dbPort),
-        },
+        connection: developmentConnection,
         pool: {
             min: 2,
             max: 10,
@@ -25,13 +32,7 @@ export const config = {
     },
     production: {
         client: "pg",
-        connection: {
-            database: env.database,
-            user: env.dbUser,
-            password: env.dbPassword,
-            host: env.dbHost,
-            port: Number(env.dbPort),
-        },
+        connection: env.databaseUrl,
         pool: {
             min: 2,
             max: 10,

@@ -1,10 +1,11 @@
 export declare const env: {
     port: number;
-    database: string;
-    dbPort: string;
-    dbUser: string;
-    dbPassword: string;
-    dbHost: string;
+    databaseUrl: string;
+    database: string | undefined;
+    dbPort: string | undefined;
+    dbUser: string | undefined;
+    dbPassword: string | undefined;
+    dbHost: string | undefined;
     nodeEnv: string;
     frontendUrl: string;
     sessionSecret: string;

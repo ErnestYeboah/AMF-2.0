@@ -3,4 +3,5 @@ frontend/.env
 
 amf_backend/node_modules
 amf_backend/.env
+amf_backend/.neon
 

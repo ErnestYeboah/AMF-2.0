@@ -14,14 +14,21 @@ function required(name: string): string {
   return value;
 }
 
+const nodeEnv = required("NODE_ENV");
+
+function requiredInDevelopment(name: string): string | undefined {
+  return nodeEnv === "production" ? undefined : required(name);
+}
+
 export const env = {
   port: Number(process.env.PORT ?? 3005),
-  database: required("DB_NAME"),
-  dbPort: required("DB_PORT"),
-  dbUser: required("DB_USER"),
-  dbPassword: required("DB_PASSWORD"),
-  dbHost: required("DB_HOST"),
-  nodeEnv: required("NODE_ENV"),
+  databaseUrl: required("DATABASE_URL"),
+  database: requiredInDevelopment("DB_NAME"),
+  dbPort: requiredInDevelopment("DB_PORT"),
+  dbUser: requiredInDevelopment("DB_USER"),
+  dbPassword: requiredInDevelopment("DB_PASSWORD"),
+  dbHost: requiredInDevelopment("DB_HOST"),
+  nodeEnv,
   frontendUrl: required("FRONTEND_URL"),
   sessionSecret: required("SESSION_SECRET"),
   csrfSecret: required("CSRF_SECRET"),

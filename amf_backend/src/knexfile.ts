@@ -1,16 +1,26 @@
 import type { Knex } from "knex";
 import { env } from "./env.js";
 
+function developmentConnection() {
+  const { database, dbUser, dbPassword, dbHost, dbPort } = env;
+
+  if (!database || !dbUser || !dbPassword || !dbHost || !dbPort) {
+    throw new Error("Missing development database configuration");
+  }
+
+  return {
+    database,
+    user: dbUser,
+    password: dbPassword,
+    host: dbHost,
+    port: Number(dbPort),
+  };
+}
+
 export const config: Record<string, Knex.Config> = {
   development: {
     client: "pg",
-    connection: {
-      database: env.database,
-      user: env.dbUser,
-      password: env.dbPassword,
-      host: env.dbHost,
-      port: Number(env.dbPort),
-    },
+    connection: developmentConnection,
     pool: {
       min: 2,
       max: 10,
@@ -28,13 +38,7 @@ export const config: Record<string, Knex.Config> = {
 
   production: {
     client: "pg",
-    connection: {
-      database: env.database,
-      user: env.dbUser,
-      password: env.dbPassword,
-      host: env.dbHost,
-      port: Number(env.dbPort),
-    },
+    connection: env.databaseUrl,
     pool: {
       min: 2,
       max: 10,

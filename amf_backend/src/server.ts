@@ -77,7 +77,7 @@ process.on("uncaughtException", (err) => {
     server = http.createServer(app);
     server.listen(PORT, () => {
       console.log(
-        `Server listening on http://localhost:${PORT} \t Health Check: http://localhost:${PORT}/health-check`,
+        `Server listening on http://localhost:${PORT} \t Health Check: http://localhost:${PORT}/health`,
       );
     });
   } catch (err) {

@@ -61,7 +61,7 @@ process.on("uncaughtException", (err) => {
         startEmailWorker();
         server = http.createServer(app);
         server.listen(PORT, () => {
-            console.log(`Server listening on http://localhost:${PORT} \t Health Check: http://localhost:${PORT}/health-check`);
+            console.log(`Server listening on http://localhost:${PORT} \t Health Check: http://localhost:${PORT}/health`);
         });
     }
     catch (err) {

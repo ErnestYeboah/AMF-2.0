@@ -32,13 +32,12 @@ app.use(cors({
     origin: isProduction ? env.frontendUrl : "http://localhost:5173",
 }));
 app.disable("x-powered-by");
-if (isProduction)
-    app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 app.use(pinoLogger);
 app.use(sessionStore);
 setupSwagger(app);
 app.get("/csrf", getCsrfToken);
-app.get("/health-check", healthCheck);
+app.get("/health", healthCheck);
 app.use("/api", doubleCsrfProtection);
 app.use("/api", productRoute);
 app.use("/api", favoriteRoute);

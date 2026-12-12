@@ -2,12 +2,12 @@ name: Backend Node.js CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - "amf_backend/**"
-      - ".github/workflows/amf_backend.yml"   # so changes to the workflow itself also trigger it
+      - ".github/workflows/amf_backend.yml" # so changes to the workflow itself also trigger it
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - "amf_backend/**"
       - ".github/workflows/amf_backend.yml"
@@ -22,23 +22,53 @@ jobs:
 
     defaults:
       run:
-        working-directory: amf_backend   # all `run:` steps will execute inside backend/
+        working-directory: amf_backend # all `run:` steps will execute inside backend/
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: "npm"
-        cache-dependency-path: amf_backend/package-lock.json   # important for caching
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+          cache-dependency-path: amf_backend/package-lock.json # important for caching
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Build
-      run: npm run build --if-present
+      - name: Build
+        run: npm run build --if-present
 
-    - name: Test
-      run: npm test
+      - name: Test
+        run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./amf_backend # ← important
+          file: ./amf_backend/Dockerfile # ← important (optional but clearer)
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
+          # Optional: also tag with commit SHA
+          # tags: |
+          #   ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
+          #   ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:${{ github.sha }}

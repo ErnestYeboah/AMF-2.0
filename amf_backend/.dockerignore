@@ -1,4 +1,7 @@
-dist 
+dist
 .env
+.env.*
+.git
+.neon
 .gitignore
 node_modules
