@@ -4,12 +4,12 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - "backend/**"
+      - "amf_backend/**"
       - ".github/workflows/amf_backend.yml"   # so changes to the workflow itself also trigger it
   pull_request:
     branches: [ "main" ]
     paths:
-      - "backend/**"
+      - "amf_backend/**"
       - ".github/workflows/amf_backend.yml"
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: backend   # all `run:` steps will execute inside backend/
+        working-directory: amf_backend   # all `run:` steps will execute inside backend/
 
     steps:
     - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: "npm"
-        cache-dependency-path: backend/package-lock.json   # important for caching
+        cache-dependency-path: amf_backend/package-lock.json   # important for caching
 
     - name: Install dependencies
       run: npm ci
