@@ -1,0 +1,1 @@
+{"version":3,"file":"sessionStoreConfig.d.ts","sourceRoot":"","sources":["../../src/config/sessionStoreConfig.ts"],"names":[],"mappings":"AAMA,OAAO,QAAQ,iBAAiB,CAAC;IAC/B,UAAU,WAAW;QACnB,IAAI,EAAE,MAAM,CAAC;QACb,OAAO,EAAE,MAAM,CAAC;KACjB;CACF;AA6CD,eAAO,MAAM,oBAAoB,QAA0B,CAAC;AAG5D,eAAO,MAAM,YAAY,8IAkBvB,CAAC"}

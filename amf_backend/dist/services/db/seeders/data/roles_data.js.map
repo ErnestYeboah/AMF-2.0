@@ -1,0 +1,1 @@
+{"version":3,"file":"roles_data.js","sourceRoot":"","sources":["../../../../../src/services/db/seeders/data/roles_data.ts"],"names":[],"mappings":"AAEA,MAAM,CAAC,MAAM,QAAQ,GAAW;IAC9B;QACE,SAAS,EAAE,OAAO;QAClB,WAAW,EACT,wEAAwE;KAC3E;IACD;QACE,SAAS,EAAE,MAAM;QACjB,WAAW,EACT,kEAAkE;KACrE;IACD;QACE,SAAS,EAAE,QAAQ;QACnB,WAAW,EAAE,8DAA8D;KAC5E;CACF,CAAC"}

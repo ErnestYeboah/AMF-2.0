@@ -1,0 +1,969 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AMF E-Commerce API",
+    "version": "1.0.0",
+    "description": "API for authentication, products, favorites, users, carts, CSRF tokens, and service health. Cart endpoints support both authenticated users and guest sessions. Guest carts are merged into the authenticated cart after OTP login."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    { "name": "Authentication", "description": "OTP login and logout" },
+    {
+      "name": "Products",
+      "description": "Catalog and product image management"
+    },
+    { "name": "Favorites", "description": "Authenticated user favorites" },
+    {
+      "name": "Users",
+      "description": "Authenticated user profiles and account management"
+    },
+    { "name": "Cart", "description": "Authenticated and guest shopping carts" },
+    { "name": "System", "description": "CSRF and service health" }
+  ],
+  "paths": {
+    "/csrf": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Create a CSRF token",
+        "description": "Creates a session cookie and returns a CSRF token. Use the token in the `x-csrf-token` header for unsafe `/api` requests.",
+        "responses": {
+          "200": {
+            "description": "CSRF token generated",
+            "headers": {
+              "Set-Cookie": {
+                "schema": { "type": "string" },
+                "description": "Session and CSRF cookies"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["csrfToken"],
+                  "properties": {
+                    "csrfToken": {
+                      "type": "string",
+                      "example": "generated-csrf-token"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/health-check": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Check API health",
+        "description": "Checks the API process, PostgreSQL database, and Redis connection.",
+        "responses": {
+          "200": {
+            "description": "All dependencies are healthy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more dependencies failed",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/send-login-otp": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Send a login OTP",
+        "description": "Stores a six-digit OTP in Redis for 15 minutes and queues an email. The key is scoped by email.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP queued",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "Confirm otp to login" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/auth/verify-login-otp": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Verify OTP and log in",
+        "description": "Verifies the email-specific Redis OTP, creates a user if needed, transactionally merges the current guest cart into the authenticated cart, invalidates the OTP, and regenerates the session.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OtpRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["csrfToken", "message"],
+                  "properties": {
+                    "csrfToken": { "type": "string" },
+                    "message": { "type": "string", "example": "User logged in" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log out",
+        "description": "Destroys the authenticated session and clears the `sid` cookie.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "responses": {
+          "200": {
+            "description": "Logout successful",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "User logged out" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "List products",
+        "description": "Returns every product in the catalog.",
+        "responses": {
+          "200": {
+            "description": "Products returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["products"],
+                  "properties": {
+                    "products": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Product" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "post": {
+        "tags": ["Products"],
+        "summary": "Create a product",
+        "description": "Requires an admin session and permission. Uploads an image to Cloudinary and creates the product and its primary image in a transaction.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "product_name",
+                  "price",
+                  "stock",
+                  "description",
+                  "category",
+                  "image"
+                ],
+                "properties": {
+                  "product_name": { "type": "string" },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "stock": { "type": "integer", "minimum": 0 },
+                  "description": { "type": "string", "maxLength": 200 },
+                  "category": {
+                    "type": "string",
+                    "enum": ["shoes", "clothing", "accessories"]
+                  },
+                  "image": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message", "data"],
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Product" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "Get a product",
+        "description": "Returns a product and its associated image records.",
+        "parameters": [{ "$ref": "#/components/parameters/ProductId" }],
+        "responses": {
+          "200": {
+            "description": "Product returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        { "$ref": "#/components/schemas/Product" },
+                        {
+                          "type": "object",
+                          "required": ["images"],
+                          "properties": {
+                            "images": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/ProductImage"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "put": {
+        "tags": ["Products"],
+        "summary": "Update a product",
+        "description": "Requires an admin session and permission. At least one valid field must be supplied.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/ProductId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message", "data"],
+                  "properties": {
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Product" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "tags": ["Products"],
+        "summary": "Delete a product",
+        "description": "Requires an admin session and permission. Related images and cart/favorite rows are cascade deleted.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/ProductId" }],
+        "responses": {
+          "200": {
+            "description": "Product deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/favorites": {
+      "get": {
+        "tags": ["Favorites"],
+        "summary": "List favorites",
+        "description": "Returns favorites visible to the authenticated role. Normal users receive only their own rows.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Favorites returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Favorite" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "post": {
+        "tags": ["Favorites"],
+        "summary": "Add a favorite",
+        "description": "Adds a product to the authenticated user's favorites.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FavoriteCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Favorite created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/Favorite" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/favorites/{id}": {
+      "delete": {
+        "tags": ["Favorites"],
+        "summary": "Delete a favorite",
+        "description": "Deletes a favorite by numeric ID. Normal users can delete only their own rows.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/NumericId" }],
+        "responses": {
+          "200": {
+            "description": "Favorite deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "List users",
+        "description": "Requires an admin session. Returns email and role for every user.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Users returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["users"],
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserSummary" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get the current user",
+        "description": "Returns the authenticated user's database record.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Current user returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["user"],
+                  "properties": {
+                    "user": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/users/delete-account": {
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Delete the current account",
+        "description": "Deletes the authenticated account when the role permission has `own_only` enabled.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "responses": {
+          "200": {
+            "description": "Account deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/users/delete-account/{id}": {
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Delete a user account by ID",
+        "description": "For roles whose permission has `own_only` disabled, deletes the user with the supplied numeric ID.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/NumericId" }],
+        "responses": {
+          "200": {
+            "description": "Account deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/cart": {
+      "get": {
+        "tags": ["Cart"],
+        "summary": "Get the current cart",
+        "description": "Returns the cart belonging to the authenticated user or the current guest session. Expired guest rows are removed before the query.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Cart returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/CartItem" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "post": {
+        "tags": ["Cart"],
+        "summary": "Add an item to the cart",
+        "description": "Creates a cart row for the current authenticated user or guest session. Guest rows expire after the configured session lifetime.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CartCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cart item created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/CartItem" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/cart/{id}": {
+      "put": {
+        "tags": ["Cart"],
+        "summary": "Update a cart item",
+        "description": "Updates count and/or size for a cart row owned by the current authenticated user or guest session.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/NumericId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CartUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart item updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/CartItem" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "tags": ["Cart"],
+        "summary": "Delete a cart item",
+        "description": "Deletes a cart row owned by the current authenticated user or guest session.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/NumericId" }],
+        "responses": {
+          "200": {
+            "description": "Cart item deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sid",
+        "description": "Express session cookie. Obtain it from `/csrf` or successful login."
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-csrf-token",
+        "description": "CSRF token returned by `/csrf` or successful login."
+      }
+    },
+    "parameters": {
+      "ProductId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "UUID of the product",
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "NumericId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Numeric database record ID",
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request body or parameters",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No authenticated session",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "Unauthorized" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Invalid OTP, CSRF token, or permission",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Requested resource was not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server error",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "OTP request rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "RATE LIMIT" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string" }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          }
+        }
+      },
+      "OtpRequest": {
+        "type": "object",
+        "required": ["requested_by", "otp"],
+        "properties": {
+          "requested_by": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^\\d{6}$",
+            "example": "123456"
+          }
+        }
+      },
+      "UserSummary": {
+        "type": "object",
+        "required": ["email", "role"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "role": { "type": "string", "enum": ["user", "admin", "editor"] }
+        }
+      },
+      "User": {
+        "allOf": [
+          { "$ref": "#/components/schemas/UserSummary" },
+          {
+            "type": "object",
+            "required": ["id", "created_at", "updated_at"],
+            "properties": {
+              "id": { "type": "integer" },
+              "created_at": { "type": "string", "format": "date-time" },
+              "updated_at": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_name",
+          "price",
+          "stock",
+          "description",
+          "image_url",
+          "category"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "product_name": { "type": "string" },
+          "price": { "type": "string", "example": "49.99" },
+          "stock": { "type": "integer", "minimum": 0 },
+          "description": { "type": "string" },
+          "image_url": { "type": "string", "format": "uri", "nullable": true },
+          "category": {
+            "type": "string",
+            "enum": ["shoes", "clothing", "accessories", "watches"]
+          }
+        }
+      },
+      "ProductImage": {
+        "type": "object",
+        "required": ["id", "alt", "image_url"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "alt": { "type": "string" },
+          "image_url": { "type": "string", "format": "uri" }
+        }
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "product_name": { "type": "string", "minLength": 1 },
+          "price": { "type": "string", "pattern": "^\\d+(\\.\\d{1,2})?$" },
+          "stock": { "type": "integer", "minimum": 0 },
+          "description": { "type": "string", "minLength": 1 },
+          "category": {
+            "type": "string",
+            "enum": ["shoes", "clothing", "accessories", "watches"]
+          }
+        }
+      },
+      "FavoriteCreate": {
+        "type": "object",
+        "required": ["product_id"],
+        "properties": {
+          "product_id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "Favorite": {
+        "type": "object",
+        "required": [
+          "id",
+          "added_by",
+          "product_id",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "added_by": { "type": "string", "format": "email" },
+          "product_id": { "type": "string", "format": "uuid" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CartCreate": {
+        "type": "object",
+        "required": ["product_id", "count"],
+        "properties": {
+          "product_id": { "type": "string", "format": "uuid" },
+          "count": { "type": "integer", "minimum": 1, "example": 1 },
+          "size": { "type": "string", "example": "M" }
+        }
+      },
+      "CartUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "count": { "type": "integer", "minimum": 1 },
+          "size": { "type": "string" }
+        }
+      },
+      "CartItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "added_by",
+          "product_id",
+          "count",
+          "size",
+          "total_price",
+          "expires_at"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "added_by": { "type": "string" },
+          "product_id": { "type": "string", "format": "uuid" },
+          "count": { "type": "integer", "minimum": 1 },
+          "size": { "type": "string" },
+          "total_price": { "type": "string", "example": "49.99" },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": ["status", "timestamp", "uptime", "environment", "checks"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok", "error"] },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "uptime": { "type": "number" },
+          "environment": { "type": "string", "nullable": true },
+          "checks": {
+            "type": "object",
+            "required": ["server", "database", "redis"],
+            "properties": {
+              "server": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["ok"] }
+                }
+              },
+              "database": { "$ref": "#/components/schemas/HealthCheck" },
+              "redis": { "$ref": "#/components/schemas/HealthCheck" }
+            }
+          }
+        }
+      },
+      "HealthCheck": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["ok", "failed", "unknown"] },
+          "responseTime": { "type": "string", "nullable": true },
+          "error": { "type": "string" }
+        }
+      }
+    }
+  }
+}

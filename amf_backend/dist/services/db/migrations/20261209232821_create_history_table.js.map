@@ -1,0 +1,1 @@
+{"version":3,"file":"20261209232821_create_history_table.js","sourceRoot":"","sources":["../../../../src/services/db/migrations/20261209232821_create_history_table.ts"],"names":[],"mappings":"AAGA,MAAM,CAAC,KAAK,UAAU,EAAE,CAAC,IAAU;AACnC,CAAC;AAGD,MAAM,CAAC,KAAK,UAAU,IAAI,CAAC,IAAU;AACrC,CAAC"}

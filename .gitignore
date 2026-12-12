@@ -1,0 +1,6 @@
+frontend/node_modules
+frontend/.env
+
+amf_backend/node_modules
+amf_backend/.env
+
