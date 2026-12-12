@@ -44,5 +44,6 @@ export const env = {
   cloudinaryApiKey: required("CLOUD_API_KEY"),
   cloudinaryName: required("CLOUDINARY_NAME"),
   cloudinaryUrl: required("CLOUDINARY_URL"),
-  redisUrl: required("REDIS_URL"),
+  devRedisUrl: required("DEVELOPMENT_REDIS_URL"),
+  prodRedisUrl: required("PRODUCTION_REDIS_URL"),
 };

@@ -2,7 +2,8 @@ import { Redis } from "ioredis";
 import { env } from "../../env.js";
 import logger from "../../config/pinoConfig.js";
 
-const redis_url = env.redisUrl || "";
+const isProduction = env.nodeEnv === "production";
+const redis_url = isProduction ? env.prodRedisUrl : env.devRedisUrl;
 
 export const redisClient = new Redis(redis_url, {
   enableReadyCheck: true,
