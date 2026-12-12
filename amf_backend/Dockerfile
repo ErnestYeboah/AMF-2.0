@@ -26,6 +26,7 @@ RUN npm ci --omit=dev
 
 COPY --from=builder ./app/dist ./dist
 COPY --from=builder ./app/dist/services/db/migrations ./services/db/migrations
+COPY --from=builder ./app/docs ./docs
 
 EXPOSE 3000
 
