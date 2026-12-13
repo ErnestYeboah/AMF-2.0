@@ -2,10 +2,7 @@ import { Redis } from "ioredis";
 import { env } from "../../env.js";
 import logger from "../../config/pinoConfig.js";
 
-const isProduction = env.nodeEnv === "production";
-const redis_url = isProduction ? env.prodRedisUrl : env.devRedisUrl;
-
-export const redisClient = new Redis(redis_url, {
+export const redisClient = new Redis(env.redisUrl, {
   enableReadyCheck: true,
   maxRetriesPerRequest: 3,
 });
@@ -65,7 +62,7 @@ export const disconnectRedis = async (): Promise<void> => {
 };
 
 export const createBullMqConnection = (role = "BullMQ") => {
-  const client = new Redis(redis_url, {
+  const client = new Redis(env.redisUrl, {
     enableReadyCheck: true,
     maxRetriesPerRequest: null,
   });

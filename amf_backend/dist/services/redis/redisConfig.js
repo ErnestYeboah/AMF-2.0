@@ -1,8 +1,7 @@
 import { Redis } from "ioredis";
 import { env } from "../../env.js";
 import logger from "../../config/pinoConfig.js";
-const redis_url = env.redisUrl || "";
-export const redisClient = new Redis(redis_url, {
+export const redisClient = new Redis(env.redisUrl, {
     enableReadyCheck: true,
     maxRetriesPerRequest: 3,
 });
@@ -56,7 +55,7 @@ export const disconnectRedis = async () => {
     }
 };
 export const createBullMqConnection = (role = "BullMQ") => {
-    const client = new Redis(redis_url, {
+    const client = new Redis(env.redisUrl, {
         enableReadyCheck: true,
         maxRetriesPerRequest: null,
     });

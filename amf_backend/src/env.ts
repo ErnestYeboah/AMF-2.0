@@ -20,6 +20,19 @@ function requiredInDevelopment(name: string): string | undefined {
   return nodeEnv === "production" ? undefined : required(name);
 }
 
+function upstashRedisUrl(): string {
+  const restUrl = required("UPSTASH_REDIS_REST_URL");
+  const token = required("UPSTASH_REDIS_REST_TOKEN");
+  const host = new URL(restUrl).hostname;
+
+  return `rediss://default:${encodeURIComponent(token)}@${host}:6379`;
+}
+
+const redisUrl =
+  nodeEnv === "production"
+    ? upstashRedisUrl()
+    : required("DEVELOPMENT_REDIS_URL");
+
 export const env = {
   port: Number(process.env.PORT ?? 3005),
   databaseUrl: required("DATABASE_URL"),
@@ -44,6 +57,5 @@ export const env = {
   cloudinaryApiKey: required("CLOUD_API_KEY"),
   cloudinaryName: required("CLOUDINARY_NAME"),
   cloudinaryUrl: required("CLOUDINARY_URL"),
-  devRedisUrl: required("DEVELOPMENT_REDIS_URL"),
-  prodRedisUrl: required("PRODUCTION_REDIS_URL"),
+  redisUrl,
 };
