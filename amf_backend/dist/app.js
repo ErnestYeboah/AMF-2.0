@@ -38,6 +38,9 @@ app.use(sessionStore);
 setupSwagger(app);
 app.get("/csrf", getCsrfToken);
 app.get("/health", healthCheck);
+app.get("/favicon.ico", (_, res) => {
+    res.status(204).end();
+});
 app.use("/api", doubleCsrfProtection);
 app.use("/api", productRoute);
 app.use("/api", favoriteRoute);

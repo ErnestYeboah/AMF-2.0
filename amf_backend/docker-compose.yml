@@ -53,8 +53,12 @@ services:
       [
         "node",
         "./node_modules/knex/bin/cli.js",
+        "--cwd",
+        "/app",
         "--knexfile",
         "dist/knexfile.js",
+        "--migrations-directory",
+        "/app/services/db/migrations",
         "migrate:latest",
         "--env",
         "production",
