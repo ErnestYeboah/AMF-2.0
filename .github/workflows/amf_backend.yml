@@ -5,12 +5,16 @@ on:
     branches: ["main"]
     paths:
       - "amf_backend/**"
-      - ".github/workflows/amf_backend.yml" # so changes to the workflow itself also trigger it
+      - ".github/workflows/amf_backend.yml"
   pull_request:
     branches: ["main"]
     paths:
       - "amf_backend/**"
       - ".github/workflows/amf_backend.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -22,7 +26,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: amf_backend # all `run:` steps will execute inside backend/
+        working-directory: amf_backend
 
     steps:
       - uses: actions/checkout@v7
@@ -32,7 +36,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
-          cache-dependency-path: amf_backend/package-lock.json # important for caching
+          cache-dependency-path: amf_backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -44,6 +48,8 @@ jobs:
         run: npm test
 
   docker:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -65,10 +71,8 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./amf_backend
-          file: ./amf_backend/Dockerfile # ← important (optional but clearer)
+          file: ./amf_backend/Dockerfile
           push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
-          # Optional: also tag with commit SHA
-          # tags: |
-          #   ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
-          #   ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:${{ github.sha }}
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:${{ github.sha }}
