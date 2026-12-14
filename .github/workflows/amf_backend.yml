@@ -64,7 +64,7 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
-          context: ./amf_backend # ← important
+          context: ./amf_backend
           file: ./amf_backend/Dockerfile # ← important (optional but clearer)
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/amf_backend:latest
