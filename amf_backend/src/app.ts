@@ -33,7 +33,7 @@ app.use(
     allowedHeaders: ["Content-Type", "x-csrf-token"],
     credentials: true,
     methods: ["POST", "PUT", "PATCH", "GET", "DELETE"],
-    origin: isProduction ? env.frontendUrl : "http://localhost:5173",
+    origin: [env.frontendUrl, "http://localhost:5173"],
   }),
 );
 app.disable("x-powered-by");
