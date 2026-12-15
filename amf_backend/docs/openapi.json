@@ -155,7 +155,7 @@
       }
     },
     "/api/auth/check-auth": {
-      "post": {
+      "get": {
         "tags": ["Authentication"],
         "summary": "Check authentication status",
         "description": "Checks whether the current session belongs to a signed-in user.",

@@ -13,6 +13,6 @@ const router = Router();
 router.post("/send-login-otp", sendLoginOtpLimit, sendLoginOtp);
 router.post("/verify-login-otp", verifyAndLoginUser);
 router.post("/logout", requireAuth, logOut);
-router.post("/check-auth", checkAuth);
+router.get("/check-auth", checkAuth);
 
 export default router;
