@@ -12,7 +12,10 @@
     }
   ],
   "tags": [
-    { "name": "Authentication", "description": "OTP login and logout" },
+    {
+      "name": "Authentication",
+      "description": "OTP login, authentication status, and logout"
+    },
     {
       "name": "Products",
       "description": "Catalog and product image management"
@@ -146,6 +149,35 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/auth/check-auth": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Check authentication status",
+        "description": "Checks whether the current session belongs to a signed-in user.",
+        "security": [{ "sessionCookie": [], "csrfHeader": [] }],
+        "responses": {
+          "200": {
+            "description": "Authentication status returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["isSignedIn"],
+                  "properties": {
+                    "isSignedIn": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "500": { "$ref": "#/components/responses/InternalError" }
         }

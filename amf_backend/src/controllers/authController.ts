@@ -114,6 +114,12 @@ export const verifyAndLoginUser = async (
   }
 };
 
+export const checkAuth = async (req: Request, res: Response) => {
+  const isSignedIn = req.session.user;
+  if (isSignedIn) return res.status(200).json({ isSignedIn: true });
+  else return res.status(200).json({ isSignedIn: false });
+};
+
 export const logOut = async (
   req: Request,
   res: Response,
