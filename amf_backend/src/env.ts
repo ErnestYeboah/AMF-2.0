@@ -29,10 +29,9 @@ function upstashRedisUrl(): string {
 }
 
 const redisUrl =
-  process.env.REDIS_URL ??
-  (nodeEnv === "production"
+  nodeEnv === "production"
     ? upstashRedisUrl()
-    : required("DEVELOPMENT_REDIS_URL"));
+    : required("DEVELOPMENT_REDIS_URL");
 
 export const env = {
   port: Number(process.env.PORT ?? 3005),
