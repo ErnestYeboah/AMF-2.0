@@ -3,8 +3,10 @@ import { env } from "../../env.js";
 
 export const transporter = nodemailer.createTransport({
   host: env.smtpHost,
+  pool: true,
+  maxConnections: 5,
   port: Number(env.smtpPort) || 587,
-  secure: env.smtpSecure === "true", // true for port 465, false for 587
+  secure: env.smtpSecure === "true",
   auth: {
     user: env.smtpUser,
     pass: env.smtpPassword,

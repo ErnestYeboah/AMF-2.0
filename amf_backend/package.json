@@ -20,6 +20,7 @@
   "type": "module",
   "description": "AMF e-commerce api ",
   "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1191.0",
     "@neon/config": "^1.14.20",
     "@neon/env": "^2.1.23",
     "@upstash/redis": "^1.41.1",

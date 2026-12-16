@@ -51,6 +51,7 @@ export const env = {
   smtpPort: required("SMTP_PORT"),
   smtpUser: required("SMTP_USER"),
   smtpSecure: required("SMTP_SECURE"),
+  smtpService: required("SMTP_SERVICE"),
   smtpPassword: required("SMTP_PASSWORD"),
   smtpMailFrom: required("MAIL_FROM"),
   cloudinarySecret: required("CLOUDINARY_SECRET"),

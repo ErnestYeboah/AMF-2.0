@@ -17,6 +17,8 @@ import favoriteRoute from "./routes/favoriteRoute.js";
 import userRoute from "./routes/userRoute.js";
 import cartRoute from "./routes/cartRoute.js";
 import setupSwagger from "./config/swaggerConfig.js";
+import { transporter } from "./services/nodemailer/nodemailer.js";
+import logger from "./config/pinoConfig.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,7 +53,14 @@ app.use("/api", userRoute);
 app.use("/api", cartRoute);
 app.use("/api/auth", authRoute);
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/", async (req: Request, res: Response) => {
+  try {
+    await transporter.verify();
+    logger.info("Server is ready to take our messages");
+  } catch (err) {
+    logger.error({ message: "Verification failed", err });
+  }
+
   res.sendFile(path.join(__dirname, "views", "index.html"));
 });
 

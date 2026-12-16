@@ -8,10 +8,7 @@ import {
 } from "./job-queues.js";
 import { sendEmail } from "../nodemailer/nodemailer.js";
 import logger from "../../config/pinoConfig.js";
-import {
-  createBullMqConnection,
-  redisClient,
-} from "../redis/redisConfig.js";
+import { createBullMqConnection, redisClient } from "../redis/redisConfig.js";
 
 const html = (otp: string) => `<div>
 <p>
@@ -64,12 +61,7 @@ const processJobQueues = async (
           to: job.data.email,
           html: html(job.data.otp),
         });
-        await redisClient.set(
-          sentKey,
-          "sent",
-          "EX",
-          OTP_SENT_KEY_TTL_SECONDS,
-        );
+        await redisClient.set(sentKey, "sent", "EX", OTP_SENT_KEY_TTL_SECONDS);
       } catch (err) {
         try {
           await redisClient.del(sentKey);

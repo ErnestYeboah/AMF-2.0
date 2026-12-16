@@ -1,7 +1,6 @@
 import { doubleCsrf } from "csrf-csrf";
 import { env } from "../env.js";
 import type { Request } from "express";
-import { SESSION_EXPIRED_TIME } from "./sessionStoreConfig.js";
 
 const isProduction = env.nodeEnv === "production";
 
